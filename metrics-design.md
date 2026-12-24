@@ -4,6 +4,11 @@ Explores how metrics can be tracked for the IKE document-ingestion pipeline so t
 
 Evidence base: local checkouts under `~/Development/IKE/` (Ike_Tooling, Ike_Docs, HL7_IG_Corpus, ike-komet-wsr), `triplehamburger/ike-deterministic-ingestion-pipeline` via `gh`, and `IKE-Network/ike-issues`. All claims below were verified against code or issue text on 2026-12-22.
 
+Companion documents (same repo, pushed 2026-12-24):
+
+- **`per-step-metrics.md`** — the per-step metrics catalog: every metric in §2 broken out by pipeline step with priority (P1/P2/P3), source artifact, and the decision it drives, plus patterns borrowed from comparable products (Airflow, Flink, Spark, dbt, Antora/Vale, Soda/Monte Carlo/GX, FHIR IG Publisher QA) with verification status. Read this alongside §2 below; the catalog is the operational view, this doc is the design rationale.
+- **`prompt-ingestion-metrics-exploration.md`** — the exploration prompt that produced this document.
+
 ---
 
 ## 1. Pipeline map
@@ -32,6 +37,8 @@ The build side has a mature measurement convention (measures, ratchets, ledger, 
 ## 2. Metric taxonomy
 
 Five families. For each metric: definition, source, collection, decision it drives.
+
+> The operational per-step view of this taxonomy — with priorities and borrowed external-product patterns — lives in **`per-step-metrics.md`**. The two agree on metric names; where the catalog adds metrics (e.g. `ingest.resources.dropped`, `ingest.run.last_seconds_ago`) they are marked **[borrowed: source]** there.
 
 ### 2.1 Throughput / velocity
 
@@ -141,6 +148,18 @@ Gate proposal: keep `mode: gate` for build measures as today; add ingestion gate
 4. **Granularity for `ingest.staleness`.** Per-IG or per-resource-type? US Core alone produced 94 ingested topics in one shard; per-resource staleness could be thousands of series.
 5. **Does #1206's JaCoCo fix actually land in all 90 modules?** The design's coverage ratchet depends on it; the issue is closed but the local `ike-komet-wsr` build report still shows targeted-build measures only.
 6. **Exit-code-2 semantics.** `extract-facts` exits 2 on unsupported resource types — is that a "failure" for reliability metrics, or a normal backlog signal? (Proposed: track separately as `ingest.blocked.unsupported`, never as a run failure.)
+
+---
+
+## 6. Companion documents
+
+| Document | Role |
+|---|---|
+| `per-step-metrics.md` | Operational metrics catalog: per-step tables (26 step metrics + 3 cross-cutting), priorities P1/P2/P3, **[borrowed]** patterns from comparable products with verification status, ranked top-10 patterns, and what the research changed in the catalog. |
+| `prompt-ingestion-metrics-exploration.md` | The exploration prompt that drove this design doc — mission, context, investigation threads, constraints, deliverable spec. |
+| `metrics-design.md` (this file) | Design rationale: pipeline map, taxonomy, collection/storage recommendation, ratchets, issue integration, open questions. |
+
+All three are in `triplehamburger/ike-ingestion-metrics` (public, branch `main`).
 
 ---
 
